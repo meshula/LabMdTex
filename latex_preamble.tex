@@ -1,0 +1,85 @@
+\documentclass[11pt,a4paper]{book}
+
+% --- Engine Check ---
+% You must compile with XeLaTeX or LuaLaTeX for this to work.
+
+% Packages
+\usepackage{fontspec}       % For unicode font support
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage[table]{xcolor}  % For colored backgrounds and table row coloring
+\usepackage{mdframed}       % For framed code blocks
+\usepackage{array}          % For better tables
+\usepackage{longtable}      % For long tables
+\usepackage{booktabs}       % For professional table rules
+\usepackage{tabularx}       % For flexible column widths
+\usepackage{titlesec}       % For custom chapter formatting
+\usepackage{polyglossia}    % For multilingual support
+\setmainlanguage{english}
+
+% 1. Define the custom font with a name (the font file must be next to the .tex file)
+\newfontfamily\ancientgreekfont{GFSNeohellenic-Regular.ttf}
+
+% 2. Set the language and explicitly link the font to it
+\setotherlanguage[variant=ancient, script=Greek, font=\ancientgreekfont]{ancientgreek}
+
+% Font setup for unicode support
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+
+% Custom chapter formatting
+% Each chapter starts on a new page, title is centered and moved down,
+% with pleasant spacing before the text begins
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\centering}  % Format: huge, bold, centered
+  {\chaptertitlename\ \thechapter}       % Label: "Chapter N"
+  {20pt}                                  % Space between label and title
+  {\Huge}                                 % Title font size
+\titlespacing*{\chapter}
+  {0pt}      % Left margin
+  {100pt}    % Space above (moves title down)
+  {60pt}     % Space below (gap before text)
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+}
+
+% Custom commands (add your own as needed)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+
+\begin{document}
+
+% Table of Contents - show only chapters
+\setcounter{tocdepth}{0}  % 0 = chapters only, 1 = sections, 2 = subsections, etc.
+\tableofcontents
+\cleardoublepage  % Start content on a new page after TOC

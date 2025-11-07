@@ -1,0 +1,21 @@
+# LabPublisher - Markdown to LaTeX Conversion Tool
+# Python Requirements
+
+# This tool uses only Python standard library modules.
+# No additional Python packages are required.
+
+# Python version: 3.6 or higher recommended
+
+# Standard library modules used:
+# - sys
+# - os
+# - re
+# - pathlib
+
+# System requirements:
+# - Python 3.6+
+# - GNU Make
+# - LaTeX distribution (pdflatex)
+#   - macOS: brew install --cask basictex
+#   - Linux: sudo apt-get install texlive-latex-base
+#   - Windows: Install MiKTeX or TeX Live
