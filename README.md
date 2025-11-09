@@ -137,12 +137,23 @@ work/
 └── pass2/
     ├── myfile_part001_pass2.md
     ├── myfile_part002_pass2.md
+    ├── audit.md                     # ← Centralized audit log for LLM review
     └── ...
 ```
 
 ### Audit Review
 
-Review audit blocks in `work/pass2/*_pass2.md` files:
+**Centralized Audit Log (for LLMs):**
+
+Phase One creates `work/pass2/audit.md` - a centralized log of all MathJax conversions:
+- Each entry includes source file path and line number
+- Shows original text and all conversions
+- Formatted for easy LLM consumption
+- An LLM can systematically review all conversions in one file
+
+**Manual Review:**
+
+You can also review audit blocks directly in `work/pass2/*_pass2.md` files:
 
 ```markdown
 <!-- AUDIT: MathJax conversion
@@ -169,13 +180,18 @@ make audit
 **Step 3: Convert Markdown to LaTeX**
 - Verifies all audit blocks are marked READY
 - Removes audit comments
-- Converts Markdown syntax to LaTeX
+- Converts Markdown syntax to LaTeX:
+  - `#` headers → `\chapter{}` commands (centered, elegant spacing)
+  - Tables → professional `tabularx` with `booktabs`
+  - Blockquotes → `\begin{quote}` (preserving internal structure)
+  - Lists, code blocks, inline formatting
 - Creates pass3 files in `work/pass3/`
 
 **Step 4: Stitch and compile**
 - Combines all pass3 files with preamble/postamble
-- Creates final LaTeX document
-- Optionally compiles to PDF
+- Adds table of contents (chapters only)
+- Creates final LaTeX document using `book` document class
+- Compiles to PDF with LuaLaTeX (two passes for TOC)
 
 **Run Phase Two:**
 ```bash
@@ -310,7 +326,9 @@ LabPublisher converts the following Markdown syntax:
 |----------|-------|-------------|
 | `- item` or `* item` | `\begin{itemize}\item` | Bullet list |
 | `1. item` | `\begin{enumerate}\item` | Numbered list |
-| `` ```code``` `` | `\begin{verbatim}` | Code block with gray background |
+| `` ```python `` | `\begin{verbatim}` | Code block with gray background |
+| `` ```ancientgreek `` | `\begin{ancientgreek}` | Ancient Greek text block |
+| `` ```sidebar `` | `\begin{sidebar}` | Styled box with nested markdown |
 | `> quote` | `\begin{quote}` | Blockquote (preserves internal formatting) |
 | `---` | `\noindent\rule` | Horizontal rule |
 | Markdown table | `tabularx` with `booktabs` | Professional table with alternating colors |
@@ -322,6 +340,11 @@ LabPublisher converts the following Markdown syntax:
 - **Unicode support**: Full support for Greek, special characters (e.g., α, β, νοῦς)
 - **Nested blockquotes**: Blockquotes preserve internal headers, lists, and formatting
 - **Smart tables**: Auto-wrapping columns, alternating row colors, professional rules
+- **Language-annotated blocks**: Extensible fenced code block handling
+  - `\`\`\`ancientgreek` - Renders text in ancient Greek font
+  - `\`\`\`sidebar` - Styled box with blue border, processes markdown inside
+  - `\`\`\`python`, `\`\`\`bash`, etc. - Verbatim code with gray background
+  - Easily extensible for future block types
 
 ## Make Commands
 
@@ -420,14 +443,14 @@ To approve:
 The PDF compilation uses LuaLaTeX (for unicode support) with two passes (for table of contents):
 
 ```bash
-# Pass 1: Generate TOC data
-lualatex -interaction=nonstopmode yourfile.tex
+# Pass 1: Generate TOC data (no PDF output)
+lualatex -draftmode -interaction=nonstopmode yourfile.tex
 
-# Pass 2: Include TOC in document
+# Pass 2: Create final PDF with TOC
 lualatex -interaction=nonstopmode yourfile.tex
 ```
 
-The Makefile handles this automatically with `make pdf`.
+The `-draftmode` flag on pass 1 prevents PDF generation and only creates auxiliary files (.toc, .aux). This ensures only the final, complete PDF is produced. The Makefile handles this automatically with `make pdf`.
 
 This generates:
 - `yourfile.pdf` - Final PDF with table of contents
@@ -440,12 +463,17 @@ This generates:
 
 ```
 work/
-├── pass1/           # Partitioned markdown files
+├── pass1/           # Partitioned markdown files (one per chapter)
 ├── pass2/           # MathJax converted + audit blocks
-├── pass3/           # LaTeX files
-├── yourfile.tex     # Stitched final LaTeX
-├── yourfile.pdf     # Compiled PDF
+│   ├── *_pass2.md   # Individual pass2 files with inline audit blocks
+│   └── audit.md     # Centralized audit log for LLM review
+├── pass3/           # LaTeX files (one per chapter)
+├── yourfile.tex     # Stitched final LaTeX (book document)
+├── yourfile.pdf     # Compiled PDF with TOC
 ├── yourfile.log     # LaTeX compilation log
+├── yourfile.aux     # Auxiliary file
+├── yourfile.toc     # Table of contents data
+├── yourfile.out     # PDF bookmarks/outline
 └── .done markers    # Build tracking files
 ```
 
@@ -533,7 +561,46 @@ This converts to a PDF with:
 - Horizontal rule
 - Greek unicode characters displayed correctly
 
-### Example 4: Custom Templates
+### Example 4: Language-Annotated Blocks
+
+Input using special block types:
+
+````markdown
+# Ancient Philosophy
+
+Here is Aristotle's famous statement in ancient Greek:
+
+```ancientgreek
+Τὸ ὂν λέγεται πολλαχῶς
+```
+
+Main content continues here.
+
+```sidebar
+### Historical Context
+
+Aristotle wrote this in the *Metaphysics*, exploring the multiple
+meanings of "being."
+
+* Substance (οὐσία)
+* Quality (ποιότης)
+* Quantity (ποσότης)
+```
+
+Regular code example:
+
+```python
+def parse_greek(text):
+    return text.split()
+```
+````
+
+This produces:
+- Ancient Greek text in proper font via polyglossia
+- Sidebar in styled blue box with nested markdown formatting
+- Python code in gray verbatim box
+
+### Example 5: Custom Templates
 
 ```bash
 # Copy and customize templates
@@ -551,9 +618,17 @@ lualatex output.tex  # Second pass for TOC
 To extend LabPublisher:
 
 1. **Add Markdown conversions**: Edit `phase2_convert.py` function `convert_markdown_to_latex()`
-2. **Customize LaTeX output**: Modify `latex_preamble.tex` and `latex_postamble.tex`
-3. **Add preprocessing**: Create new Phase 1 scripts following the pattern
-4. **Add postprocessing**: Create Phase 3 scripts and integrate in Makefile
+2. **Add new block types**: Edit `convert_code_block()` in `phase2_convert.py`:
+   ```python
+   elif language == 'mytype':
+       result.append('\\begin{myenvironment}')
+       # Process content as needed
+       result.append('\\end{myenvironment}')
+   ```
+   Then define `\newenvironment{myenvironment}` in `latex_preamble.tex`
+3. **Customize LaTeX output**: Modify `latex_preamble.tex` and `latex_postamble.tex`
+4. **Add preprocessing**: Create new Phase 1 scripts following the pattern
+5. **Add postprocessing**: Create Phase 3 scripts and integrate in Makefile
 
 ## License
 

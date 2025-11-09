@@ -23,11 +23,12 @@
 \usepackage{polyglossia}    % For multilingual support
 \setmainlanguage{english}
 
-% 1. Define the custom font with a name (the font file must be next to the .tex file)
-\newfontfamily\ancientgreekfont{GFSNeohellenic-Regular.ttf}
+% 1. Define the custom font with a name (using absolute path)
+\newfontfamily\ancientgreekfont{/Users/nick/dev/Lab/LabPublisher/GFS_Neohellenic/GFSNeohellenic-Regular.ttf}
 
 % 2. Set the language and explicitly link the font to it
-\setotherlanguage[variant=ancient, script=Greek, font=\ancientgreekfont]{ancientgreek}
+\setotherlanguage[variant=ancient]{greek}
+\newfontfamily\greekfont[Script=Greek]{/Users/nick/dev/Lab/LabPublisher/GFS_Neohellenic/GFSNeohellenic-Regular.ttf}
 
 % Font setup for unicode support
 \setmainfont{Latin Modern Roman}
@@ -36,6 +37,7 @@
 
 % Page setup
 \geometry{margin=1in}
+\setlength{\headheight}{14pt}
 \pagestyle{fancy}
 
 % Custom chapter formatting
@@ -61,6 +63,28 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{example}[theorem]{Example}
+
+% Sidebar environment - styled indented box for supplementary content
+\newenvironment{sidebar}
+  {%
+    \begin{mdframed}[
+      backgroundcolor=blue!5,
+      linecolor=blue!30,
+      linewidth=2pt,
+      leftmargin=1cm,
+      rightmargin=1cm,
+      innertopmargin=10pt,
+      innerbottommargin=10pt,
+      innerleftmargin=10pt,
+      innerrightmargin=10pt,
+      skipabove=10pt,
+      skipbelow=10pt
+    ]
+    \small
+  }
+  {%
+    \end{mdframed}
+  }
 
 % Hyperref setup
 \hypersetup{

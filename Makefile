@@ -84,9 +84,9 @@ $(WORKDIR)/$(OUTPUT): $(PASS3_DIR)/.done
 
 # Compile LaTeX to PDF (two passes for table of contents)
 pdf: $(WORKDIR)/$(OUTPUT)
-	@echo "Compiling LaTeX to PDF (pass 1 for TOC data)..."
-	cd $(WORKDIR) && $(LATEX) -interaction=nonstopmode $(OUTPUT) > /dev/null 2>&1 || true
-	@echo "Compiling LaTeX to PDF (pass 2 for TOC inclusion)..."
+	@echo "Compiling LaTeX (pass 1: generating TOC data, no PDF output)..."
+	cd $(WORKDIR) && $(LATEX) -draftmode -interaction=nonstopmode $(OUTPUT) > /dev/null 2>&1 || true
+	@echo "Compiling LaTeX to PDF (pass 2: final PDF with TOC)..."
 	cd $(WORKDIR) && $(LATEX) -interaction=nonstopmode $(OUTPUT)
 	@if [ -f $(WORKDIR)/$(PDF) ]; then \
 		echo "PDF created: $(WORKDIR)/$(PDF)"; \
